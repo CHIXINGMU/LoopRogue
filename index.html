@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>循环放置 · LOOP ROGUE</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" width="240" height="480"></canvas>
+
+    <!-- 顶部 HUD -->
+    <div id="hud">
+      <div id="resbar">
+        <span class="res"><i class="ri wood">木</i><b id="r-wood">0</b></span>
+        <span class="res"><i class="ri stone">石</i><b id="r-stone">0</b></span>
+        <span class="res"><i class="ri metal">铁</i><b id="r-metal">0</b></span>
+        <span class="res"><i class="ri soul">魂</i><b id="r-soul">0</b></span>
+        <span class="res potion"><i class="ri">药</i><b id="r-potion">0</b></span>
+      </div>
+      <div id="toprow">
+        <span id="region">翠野</span>
+        <span id="loopinfo">第 1 圈 · 昼</span>
+        <span id="gearinfo"></span>
+      </div>
+      <div id="hpbar"><i id="hpfill"></i><span id="hptext">0/0</span></div>
+      <div id="xpbar"><i id="xpfill"></i></div>
+      <div id="bossbar" class="off"><i id="bossfill"></i><span id="bosstext"></span></div>
+    </div>
+
+    <!-- 浮动按钮 -->
+    <div id="actions">
+      <button id="btn-mute" title="音效">♪</button>
+      <button id="btn-pause" title="暂停">❚❚</button>
+    </div>
+
+    <!-- 主动技能：每走完一圈充能 -->
+    <button id="skillbtn" class="skbtn" title="主动技能">
+      <span class="skicon" id="sk-icon">»</span>
+      <span class="skname" id="sk-name">疾风连射</span>
+      <span class="skstate" id="sk-state">READY</span>
+    </button>
+
+    <div id="banner"></div>
+    <div id="toast"></div>
+
+    <!-- 手牌 -->
+    <div id="handbar">
+      <div id="handhint">点卡牌，再点地图空位放置</div>
+      <div id="hand"></div>
+    </div>
+
+    <!-- 选中卡后的操作条 -->
+    <div id="cardops" class="off">
+      <button id="op-cancel">取消</button>
+      <button id="op-discard">分解 +1 魂</button>
+    </div>
+
+    <!-- 标题 -->
+    <section class="screen on" id="scr-title">
+      <div class="titlebox">
+        <div class="kicker">ROGUELIKE · PLACEMENT</div>
+        <h1>循环放置</h1>
+        <div class="sub">LOOP ROGUE</div>
+        <p class="blurb">英雄沿环路自动远征。你放下的每一张卡，都会变成他要走的路。</p>
+        <div class="clsrow" id="clsrow"></div>
+        <div class="btns">
+          <button class="primary" id="btn-start">开始远征</button>
+          <button id="btn-camp">重建营地</button>
+          <button id="btn-help">玩法说明</button>
+        </div>
+        <div class="meta" id="titlemeta"></div>
+      </div>
+    </section>
+
+    <!-- 升级三选一 -->
+    <section class="screen" id="scr-levelup">
+      <div class="panelbox">
+        <div class="kicker">LEVEL UP</div>
+        <h2>选择祝福</h2>
+        <p class="blurb">等级提升。挑一个，继续走。</p>
+        <div id="blesslist" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- 区域完成 -->
+    <section class="screen" id="scr-clear">
+      <div class="panelbox">
+        <div class="kicker">AREA CLEAR</div>
+        <h2 id="cleartitle">区域肃清</h2>
+        <p class="blurb" id="cleartext"></p>
+        <div id="clearloot" class="loot"></div>
+        <div class="btns">
+          <button class="primary" id="btn-next">踏入下一区域</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结算 -->
+    <section class="screen" id="scr-end">
+      <div class="panelbox">
+        <div class="kicker" id="endkicker">RUN OVER</div>
+        <h2 id="endtitle">远征结束</h2>
+        <div id="endstats" class="stats"></div>
+        <div id="endloot" class="loot"></div>
+        <div class="btns">
+          <button class="primary" id="btn-again">再来一次</button>
+          <button id="btn-endcamp">回到营地</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 营地 -->
+    <section class="screen" id="scr-camp">
+      <div class="panelbox wide">
+        <div class="kicker">CAMP</div>
+        <h2>营地重建</h2>
+        <div id="campres" class="resline"></div>
+        <div id="camplist" class="camplist"></div>
+        <div class="kicker" style="margin-top:calc(var(--u) * 3)">GUARDIANS</div>
+        <div id="guardlist" class="guardlist"></div>
+        <div class="btns">
+          <button class="primary" id="btn-camp-close">返回</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 帮助 -->
+    <section class="screen" id="scr-help">
+      <div class="panelbox">
+        <div class="kicker">HOW TO PLAY</div>
+        <h2>玩法说明</h2>
+        <ul class="rules">
+          <li>英雄沿环路顺时针自动行走，遇到敌人停下自动战斗。</li>
+          <li>每走完一圈，结算一次资源与抽牌。</li>
+          <li>外圈放<b>地形</b>与<b>敌人巢穴</b>；中央石台放<b>建筑</b>。</li>
+          <li>地形给资源与属性，相邻同类会叠产出；巢穴会往环路刷怪。</li>
+          <li>建筑是长线引擎：回血、加攻、多抽牌、加速 Boss 出现。</li>
+          <li>Boss 进度满时，Boss 会出现在环路上堵路。</li>
+          <li>三个区域依次通过即通关；死亡则带着资源回营地。</li>
+          <li>局外资源用来重建营地，给下一次远征打底。</li>
+        </ul>
+        <div class="btns"><button class="primary" id="btn-help-close">知道了</button></div>
+      </div>
+    </section>
+
+    <!-- 暂停 -->
+    <section class="screen" id="scr-pause">
+      <div class="panelbox">
+        <div class="kicker">PAUSED</div>
+        <h2>暂停</h2>
+        <div class="btns">
+          <button class="primary" id="btn-resume">继续</button>
+          <button id="btn-abandon">放弃本局</button>
+          <button id="btn-quit">回到标题</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

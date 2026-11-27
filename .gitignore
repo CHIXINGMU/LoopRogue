@@ -1,0 +1,8 @@
+# 开发产物（无头截图、临时日志）
+_probe/out/
+*.log
+
+# 依赖 / 系统文件
+node_modules/
+.DS_Store
+Thumbs.db

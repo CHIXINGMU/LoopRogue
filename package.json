@@ -1,0 +1,11 @@
+﻿{
+  "name": "looprogue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "循环放置：沿环路自动远征的放置肉鸽（纯静态 H5）",
+  "scripts": {
+    "start": "node tools/serve.mjs 8137"
+  }
+}
+

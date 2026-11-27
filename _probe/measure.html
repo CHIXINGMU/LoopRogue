@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{height:100%;margin:0;background:#111;color:#eee;font:14px monospace}#a{position:fixed;inset:0}</style>
+<div id="a"></div>
+<script>
+addEventListener("load", () => {
+  const a = document.getElementById("a");
+  const rect = a.getBoundingClientRect();
+  const m = { iw: innerWidth, ih: innerHeight, dpr: devicePixelRatio, aw: a.clientWidth, ah: a.clientHeight, rw: rect.width, rh: rect.height };
+  document.body.dataset.m = JSON.stringify(m);
+  a.textContent = JSON.stringify(m, null, 2);
+});
+</script>
